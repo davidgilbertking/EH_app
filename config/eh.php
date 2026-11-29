@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'hidden_investigators' => ['laura-cruise', 'roger-little', 'sheridan-hope', 'sofia-merluzzo'],
-    'hidden_ancients' => ['chaugnar-faugn'],
+    'hidden_investigators' => [],
+    'hidden_ancients' => [],
 
     'default_user' => [
         'name' => env('EH_USER_NAME', 'Keeper'),
