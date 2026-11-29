@@ -33,7 +33,9 @@ const showXmasSnow = computed(() =>
     && ['action', 'action-muted'].includes(engine.state.playingFolder)
 );
 const ancient = computed(() => page.props.gameState?.ancientOne ?? null);
-const blobs = computed(() => page.props.gameState?.blobs ?? []);
+const blobs = computed(() => (page.props.gameState?.blobs ?? []).filter(
+    blob => !page.props.ui?.hiddenCharacterFolders?.includes(blob.folderSlug)
+));
 const bgUrl = computed(() => ancient.value?.bgImageUrl || ancient.value?.imageUrl || null);
 const ANCIENT_BG_FADE_MS = 1250;
 const bgCurrentUrl = ref(bgUrl.value);

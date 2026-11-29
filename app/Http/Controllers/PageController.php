@@ -139,7 +139,8 @@ class PageController extends Controller
 
     public function investigators(): Response
     {
-        $all = Investigator::orderBy('sort_order')
+        $all = Investigator::whereNotIn('slug', config('eh.hidden_investigators'))
+            ->orderBy('sort_order')
             ->get(['id', 'slug', 'name', 'gender', 'image_path']);
 
         $shape = fn ($i) => [
@@ -158,7 +159,8 @@ class PageController extends Controller
 
     public function ancientOnes(): Response
     {
-        $items = AncientOne::orderBy('sort_order')
+        $items = AncientOne::whereNotIn('slug', config('eh.hidden_ancients'))
+            ->orderBy('sort_order')
             ->get(['id', 'slug', 'name', 'image_path'])
             ->map(fn ($a) => [
                 'id' => $a->id,

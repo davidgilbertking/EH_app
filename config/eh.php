@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'hidden_investigators' => ['laura-cruise', 'roger-little', 'sheridan-hope', 'sofia-merluzzo'],
+    'hidden_ancients' => ['chaugnar-faugn'],
+
     'default_user' => [
         'name' => env('EH_USER_NAME', 'Keeper'),
         'email' => env('EH_USER_EMAIL', 'admin@local'),

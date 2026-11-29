@@ -30,7 +30,8 @@ class StateController extends Controller
         if (($data['slug'] ?? null) === null) {
             $state->current_ancient_one_id = null;
         } else {
-            $ancient = AncientOne::where('slug', $data['slug'])->firstOrFail();
+            $ancient = AncientOne::whereNotIn('slug', config('eh.hidden_ancients'))
+            ->where('slug', $data['slug'])->firstOrFail();
             $state->current_ancient_one_id = $ancient->id;
         }
         $state->blobs ??= [];

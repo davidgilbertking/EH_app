@@ -38,6 +38,9 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $state = $user?->state()->with('ancientOne')->first();
         $ancient = $state?->ancientOne;
+        if ($ancient && in_array($ancient->slug, config('eh.hidden_ancients'), true)) {
+            $ancient = null;
+        }
         $yellowSignSeed = $this->yellowSignSeed($request);
         $sceneFadeOutMs = max(0, min(30000, (int) config('lighting.scene_fade_out_ms')));
         $musicDelayMultiplier = max(0, (float) config('lighting.music_delay_multiplier', 1.8));
@@ -53,6 +56,10 @@ class HandleInertiaRequests extends Middleware
                 'encounterMusicDelayMs' => LightingTransitionPolicy::encounterMusicDelayMs(),
             ],
             'ui' => [
+                'hiddenCharacterFolders' => array_merge(
+                    array_map(fn ($slug) => "special/characters/$slug", config('eh.hidden_investigators')),
+                    array_map(fn ($slug) => "ancient/$slug", config('eh.hidden_ancients')),
+                ),
                 'xmasSeason' => XmasSeason::isActive(),
                 'yellowSignSeed' => $yellowSignSeed,
                 'yellowSignImageUrl' => route('ui.yellowSignIcon', [
@@ -139,12 +146,12 @@ class HandleInertiaRequests extends Middleware
             '/images/other-worlds/yuggoth.png',
         ];
 
-        $investigators = Investigator::query()
+        $investigators = Investigator::whereNotIn('slug', config('eh.hidden_investigators'))
             ->orderBy('sort_order')
             ->get(['image_path'])
             ->map(fn (Investigator $i) => $i->imageUrl());
 
-        $ancients = AncientOne::query()
+        $ancients = AncientOne::whereNotIn('slug', config('eh.hidden_ancients'))
             ->orderBy('sort_order')
             ->get(['image_path', 'bg_image_path'])
             ->flatMap(fn (AncientOne $a) => [$a->imageUrl(), $a->bgImageUrl()]);

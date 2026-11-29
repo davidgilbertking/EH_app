@@ -10,7 +10,9 @@ defineOptions({ layout: AppLayout });
 
 const page = usePage();
 const ancient = computed(() => page.props.gameState?.ancientOne ?? null);
-const blobs = computed(() => page.props.gameState?.blobs ?? []);
+const blobs = computed(() => (page.props.gameState?.blobs ?? []).filter(
+    blob => !page.props.ui?.hiddenCharacterFolders?.includes(blob.folderSlug)
+));
 
 function isOtherWorldBlob(blob) {
     const slug = blob?.folderSlug || '';
