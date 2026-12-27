@@ -232,6 +232,7 @@ export function createGameFlowController({
         const playing = audio.state.playingFolder;
         const method = playing === variant || (variant === 'action' && playing === 'action-muted') ? 'stop' : 'play';
         selectOrdinaryMusic(variant, method, { folderSlug: variant, label: variant === 'action' ? 'Action' : 'Muted Action', crossfade: true });
+        if (currentPath !== '/') navigate('/');
         return true;
     }
 
@@ -260,7 +261,7 @@ export function createGameFlowController({
 
     function observeNavigation(url) {
         // Route changes, including leaving Mythos, preserve the active music
-        // context and scene. Remember only whether a future Mythos tap must navigate.
+        // context and scene. Header actions use this path to avoid redundant visits.
         currentPath = pathname(url);
     }
 

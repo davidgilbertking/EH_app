@@ -56,6 +56,12 @@ php artisan audio:scan              # all folders
 php artisan audio:scan --folder=mythos   # one folder
 ```
 
+Scanning and streaming skip known unedited Christmas mixes listed in
+`config/excluded_audio.php`, even if renamed. The list identifies exact
+files by size and SHA-256. Check new compilations for Christina Fuentes
+(*Merry Christmas Baby (Ooh)*) and The Birdnotes (*Snowfall*) by sound
+before importing them. Chapter names in these mixes can be inaccurate.
+
 Each folder represents one playable button. List all available slugs:
 
 ```bash
@@ -121,7 +127,8 @@ Supported extensions: `jpg`, `jpeg`, `png`, `webp`.
 - **Tap** any audio button = play.
 - **Long-press** (≥ 2 s) any audio button = adds it as a "blob" to the home
   page round-playlist. Header buttons have a different long-press: Action →
-  Muted Action, Combat → Epic Combat, Mythos has none.
+  Muted Action, Combat → Epic Combat, Mythos has none. Both Action gestures
+  also return to Home, including when stopping playback.
 
 ## Maps (Antarctica / Egypt / Dreamlands)
 

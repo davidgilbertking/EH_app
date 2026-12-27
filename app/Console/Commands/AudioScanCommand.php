@@ -2,10 +2,11 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Attributes\Description;
-use Illuminate\Console\Attributes\Signature;
+use App\Domain\AudioExclusions;
 use App\Models\SoundFolder;
 use App\Models\SoundTrack;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
@@ -67,6 +68,15 @@ class AudioScanCommand extends Command
 
             $files = collect($disk->files($rel))
                 ->filter(fn ($p) => preg_match('/\.(mp3|m4a|aac|ogg|oga|wav|flac)$/i', $p))
+                ->reject(function ($path) use ($disk) {
+                    if (! AudioExclusions::contains($disk->path($path))) {
+                        return false;
+                    }
+
+                    $this->warn("Skipping excluded audio: {$path}");
+
+                    return true;
+                })
                 ->map(fn ($p) => ltrim(substr($p, strlen($rel) + 1), '/'))
                 ->values();
 

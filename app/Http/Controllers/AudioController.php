@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\AudioExclusions;
 use App\Domain\XmasSeason;
 use App\Models\SoundFolder;
 use App\Models\SoundTrack;
@@ -73,7 +74,7 @@ class AudioController extends Controller
             // Use relative URL so host always matches current page origin.
             // This avoids media-element CORS silencing in WebAudio graph mode
             // when APP_URL host differs (e.g. localhost vs 127.0.0.1).
-            'streamUrl' => route('audio.stream', ['track' => $track->id], false),
+            'streamUrl' => $track->streamUrl(absolute: false),
             'durationSec' => $track->duration_seconds,
             'mode' => $folder->mode,
             'folderSlug' => $folder->slug,
@@ -262,18 +263,14 @@ class AudioController extends Controller
     private function resolveTrackStoragePath($disk, string $trackFilePath): ?string
     {
         $root = config('eh.audio_root', 'audio');
-        $primary = $root.'/'.$trackFilePath;
-        $resolved = $this->resolveCaseAndUnicodePath($disk, $primary);
-        if ($resolved) {
-            return $resolved;
+        foreach (array_filter([$trackFilePath, $this->alternateWorldPath($trackFilePath)]) as $path) {
+            $resolved = $this->resolveCaseAndUnicodePath($disk, $root.'/'.$path);
+            if ($resolved && ! AudioExclusions::contains($disk->path($resolved))) {
+                return $resolved;
+            }
         }
 
-        $alternate = $this->alternateWorldPath($trackFilePath);
-        if (! $alternate) {
-            return null;
-        }
-
-        return $this->resolveCaseAndUnicodePath($disk, $root.'/'.$alternate);
+        return null;
     }
 
     private function resolveCaseAndUnicodePath($disk, string $relative): ?string

@@ -30,8 +30,13 @@ class SoundTrack extends Model
         return $this->belongsTo(SoundFolder::class, 'sound_folder_id');
     }
 
-    public function streamUrl(): string
+    public function streamUrl(bool $absolute = true): string
     {
-        return route('audio.stream', ['track' => $this->id]);
+        // A rescan after a cut keeps the track ID. Give the edited audio a
+        // fresh URL even when the previous stream is cached for a year.
+        return route('audio.stream', [
+            'track' => $this->id,
+            'v' => $this->updated_at?->timestamp,
+        ], $absolute);
     }
 }

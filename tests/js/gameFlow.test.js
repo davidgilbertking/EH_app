@@ -152,7 +152,7 @@ test('deliberate Mythos stop and restart preserve current session and color', ()
     assert.equal(lights().length, 2);
 });
 
-test('Action immediately invalidates old color events without navigating away', () => {
+test('Action immediately invalidates old color events and returns home from Mythos', () => {
     const { flow, lights, events } = setup();
     flow.enterMythos();
     flow.observeNavigation('/mythos');
@@ -163,11 +163,29 @@ test('Action immediately invalidates old color events without navigating away', 
     assert.equal(flow.state.mythosSessionId, null);
     assert.equal(flow.selectMythosColor('yellow', oldSession), false);
     assert.deepEqual(lights(), [{ kind: 'white', profile: 'action' }]);
-    assert.equal(events.some(([type]) => type === 'navigate'), false);
+    assert.deepEqual(events.at(-1), ['navigate', '/']);
+    flow.observeNavigation('/');
     flow.enterMythos();
     assert.equal(flow.state.mythosSessionId, 'session-2');
     assert.equal(flow.state.selectedMythosColor, null);
     assert.equal(flow.selectMythosColor('green', oldSession), false);
+});
+
+test('both Action gestures return home on play and stop, without reloading Home', () => {
+    for (const variant of ['action', 'action-muted']) {
+        const { flow, events, advance } = setup({ initialUrl: '/other', canControlLighting: () => false });
+        flow.selectAction(variant);
+        assert.deepEqual(events.map(([type]) => type), ['play', 'navigate']);
+        assert.deepEqual(events.at(-1), ['navigate', '/']);
+        flow.observeNavigation('/encounters/general/city');
+        advance();
+        flow.selectAction(variant);
+        assert.deepEqual(events.slice(-2), [['stop'], ['navigate', '/']]);
+        flow.observeNavigation('/?refresh=1');
+        advance();
+        flow.selectAction(variant);
+        assert.equal(events.at(-1)[0], 'play');
+    }
 });
 
 test('Action tap stops Muted Action while hold switches ordinary Action and toggles Muted Action', () => {
